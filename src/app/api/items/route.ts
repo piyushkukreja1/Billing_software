@@ -7,6 +7,15 @@ import { roundMoney } from '@/lib/money';
 const DEFAULT_PAGE_SIZE = 40;
 const MAX_PAGE_SIZE = 100;
 
+type RawInventoryRow = {
+  id: string;
+  name: string;
+  sale_price: number | string;
+  purchase_price?: number | string | null;
+  created_at: string;
+  updated_at: string;
+};
+
 export async function GET(request: NextRequest) {
   const { supabase, errorResponse } = await requireAdminApi();
   if (errorResponse || !supabase) return errorResponse!;
@@ -20,13 +29,15 @@ export async function GET(request: NextRequest) {
   );
   const includePurchase = searchParams.get('includePurchase') !== 'false';
 
-  const selectCols = includePurchase
-    ? 'id, name, sale_price, purchase_price, created_at, updated_at'
-    : 'id, name, sale_price, created_at, updated_at';
-
-  let query = supabase
-    .from('items')
-    .select(selectCols, { count: 'exact' })
+  let query = (includePurchase
+    ? supabase.from('items').select(
+        'id, name, sale_price, purchase_price, created_at, updated_at',
+        { count: 'exact' }
+      )
+    : supabase.from('items').select(
+        'id, name, sale_price, created_at, updated_at',
+        { count: 'exact' }
+      ))
     .order('name', { ascending: true })
     .order('id', { ascending: true })
     .range(offset, offset + limit - 1);
@@ -48,8 +59,7 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const normalized = (data ?? []).map((row) => {
-    const r = row as Record<string, unknown>;
+  const normalized = ((data ?? []) as unknown as RawInventoryRow[]).map((r) => {
     return {
       id: String(r.id),
       name: String(r.name),
@@ -64,6 +74,7 @@ export async function GET(request: NextRequest) {
   });
 
   const matchedCount = count ?? 0;
+
   return NextResponse.json(
     {
       items: normalized,
@@ -80,6 +91,7 @@ export async function POST(request: NextRequest) {
   if (errorResponse || !supabase) return errorResponse!;
 
   let body: unknown;
+
   try {
     body = await request.json();
   } catch {
@@ -90,6 +102,7 @@ export async function POST(request: NextRequest) {
   }
 
   const parsed = itemInputSchema.safeParse(body);
+
   if (!parsed.success) {
     const msg = parsed.error.issues[0]?.message ?? 'Invalid item data.';
     return NextResponse.json(
@@ -100,8 +113,8 @@ export async function POST(request: NextRequest) {
 
   const { name, sale_price, purchase_price } = parsed.data;
 
-  // Pre-check duplicate normalized name for clear UX message
   const { data: exists } = await supabase.rpc('name_exists', { p_name: name });
+
   if (exists === true) {
     return NextResponse.json(
       { error: `An item named "${name}" already exists in your inventory.` },
@@ -126,6 +139,7 @@ export async function POST(request: NextRequest) {
         { status: 409, headers: { 'Cache-Control': 'private, no-store' } }
       );
     }
+
     return NextResponse.json(
       { error: 'Could not save the item. Please try again.' },
       { status: 500, headers: { 'Cache-Control': 'private, no-store' } }
