@@ -1,10 +1,11 @@
-# Deepak Electronics — Inventory & Estimate Manager
+# RateDesk — Inventory, Ratebook & Estimate Manager
 
-A private, mobile-first web application built for **DEEPAK ELECTRONICS** and designed for daily use on **iPhone Safari**.
+A private, mobile-first business web application designed for daily use on **iPhone Safari** — your complete all-in-one upgrade from a basic ratebook. Look up item prices from anywhere, add and manage inventory on the go, create instant bills/estimates, print or download exact A5 PDFs, and customize every setting in one place.
 
-- **Inventory & Price Manager**: Fast database-side search across thousands of products, Excel (`.xlsx`) and CSV (`.csv`) import with column mapping, Add New vs. atomic Replace Existing Inventory modes, and full Excel/CSV export.
-- **Fast Estimate Creator & A5 PDF Generator**: Rapid product autocomplete, automatic sale-price selection, automatic field-to-field focus navigation (`Item → Quantity → Rate → Amount → Add → Next Item`), manual amount overrides, Indian numbering amount-in-words, database-backed draft recovery, and exact **A5 Portrait (148 mm × 210 mm)** black-and-white printable PDFs matching your shop's printed estimate format.
-- **Independent Deployment**: Designed to run in its own **new GitHub repository**, **new Supabase project**, and **new Vercel project** without touching your existing live inventory website.
+- **Inventory & Ratebook Manager**: Fast database-side search across thousands of products from anywhere, add/edit/delete items on the fly, Excel (`.xlsx`) and CSV (`.csv`) import with column mapping, Add New vs. atomic Replace Existing Inventory modes, and full Excel/CSV export.
+- **Fast Bill / Estimate Creator & A5 PDF Generator**: Rapid product autocomplete, automatic sale-price selection, automatic field-to-field focus navigation (`Item → Quantity → Rate → Amount → Add → Next Item`), manual amount overrides, Indian numbering amount-in-words, database-backed draft recovery, and exact **A5 Portrait (148 mm × 210 mm)** black-and-white printable PDFs ready to download, print, or share.
+- **Full Settings & Control**: Customize business name, estimate heading, default units, A5 print layout options, light/dark/system theme, data backups, and account security from anywhere.
+- **Independent Deployment**: Designed to run in its own **new GitHub repository**, **new Supabase project**, and **new Vercel project** without touching any existing live website.
 
 ---
 
@@ -15,21 +16,21 @@ A private, mobile-first web application built for **DEEPAK ELECTRONICS** and des
 - **Supabase PostgreSQL + Auth + SSR** (`@supabase/supabase-js@2.120.0`, `@supabase/ssr@0.12.7`)
 - **Maintained Spreadsheet Libraries**: `read-excel-file@9.3.20`, `write-excel-file@4.1.1`, `papaparse@5.5.3` (avoids vulnerable `xlsx@0.18.5` and `exceljs` transitive advisories)
 - **Vector PDF Engine**: `pdf-lib@1.17.1` + `@pdf-lib/fontkit@1.1.1` with bundled `Inter-Regular.otf` and `Inter-Bold.otf` fonts supporting the Indian Rupee symbol (`₹`) natively
-- **Node.js**: `>=22.12.0` (Vercel Node 22 LTS)
+- **Node.js**: `22.x` (Vercel Node 22 LTS)
 - **Database Security**: Administrator allowlist (`public.app_admins`), Row Level Security (RLS) on every table, fixed `search_path` on all PostgreSQL functions, atomic `import_replace_inventory` and `save_estimate_atomic` RPC transactions, and `ON DELETE SET NULL` foreign keys so editing, deleting, or replacing inventory never affects saved estimates.
 
 ---
 
 ## Step-by-Step Setup Guide (iPhone-Friendly)
 
-Everything below can be done directly from your **iPhone Safari** browser. Your existing website, GitHub repository, Supabase project, and Vercel project will stay completely untouched.
+Everything below can be done directly from your **iPhone Safari** browser. Any existing website, GitHub repository, Supabase project, and Vercel project will stay completely untouched.
 
 ### Part 1: Set Up Your New Supabase Database
 
 #### 1. Create a New Supabase Project
 1. Open Safari on your iPhone and go to [https://supabase.com/dashboard](https://supabase.com/dashboard).
 2. Sign in and tap **New Project** (choose your organization).
-3. Enter a new project name, such as `deepak-electronics-v2`.
+3. Enter a new project name, such as `ratedesk-db`.
 4. Choose a strong database password and select the region closest to you (e.g., **Mumbai — ap-south-1**).
 5. Tap **Create new project** and wait ~2 minutes until the database is ready.
 
@@ -39,7 +40,7 @@ Everything below can be done directly from your **iPhone Safari** browser. Your 
 3. Tap **+ New query**.
 
 #### 3. Run the Supplied `supabase/schema.sql`
-1. Open the file `supabase/schema.sql` from this project (you can unzip `deepak-electronics-inventory-estimate.zip` in the iPhone **Files** app and open `supabase/schema.sql` to copy all text).
+1. Open the file `supabase/schema.sql` from this project (you can unzip the project archive in the iPhone **Files** app and open `supabase/schema.sql` to copy all text).
 2. Paste the **entire** contents of `supabase/schema.sql` into the Supabase SQL Editor.
 3. Tap **Run**.
 4. Confirm you see `Success. No rows returned`. (This script is idempotent and safe to run again.)
@@ -93,36 +94,33 @@ You will enter these two values into Vercel in Step 14:
 ### Part 2: Upload the Project to a New GitHub Repository (iPhone Workflow)
 
 > **Important Warning about ZIP files on GitHub:**
-> Uploading `deepak-electronics-inventory-estimate.zip` directly into a GitHub repository will **NOT** unpack the folders — Vercel will fail to build because it will only see one `.zip` file instead of `package.json` and `src/`. You must upload the **unpacked folder contents** so `package.json` sits at the root of the repository.
+> Uploading a `.zip` archive directly into a GitHub repository will **NOT** unpack the folders — Vercel will fail to build because it will only see one `.zip` file instead of `package.json` and `src/`. You must upload the **unpacked folder contents** so `package.json` sits at the root of the repository.
 
 #### 11. Create a New GitHub Repository
 1. Open [https://github.com](https://github.com) in Safari and sign in.
 2. Tap **+ → New repository**.
-3. Name it `deepak-electronics-manager` (or any new name — do not use your existing repo).
+3. Name it `ratedesk` (or any new repository name).
 4. Set visibility to **Private** (recommended).
 5. Leave *"Add a README"* unchecked, then tap **Create repository**.
 
 #### 12. Upload the Complete Unpacked Project from iPhone
 Choose whichever mobile-friendly method is easiest for you:
 
-- **Option A — Using Working Copy (Best iPhone Git App, Free for basic push/pull or Pro) or a-Shell (Free on App Store):**
-  1. Unzip `deepak-electronics-inventory-estimate.zip` in the iPhone **Files** app.
+- **Option A — Using Working Copy or a-Shell:**
+  1. Unzip the project archive in the iPhone **Files** app.
   2. Open **a-Shell** (free from Apple App Store) or **Working Copy**.
-  3. Clone your new empty GitHub repo, copy all files from the unzipped `deepak-electronics-inventory-estimate/` folder into the repo folder (so `package.json`, `src/`, `public/`, and `supabase/` are at the top level), then commit and push:
+  3. Clone your new empty GitHub repo, copy all unpacked files into the repo folder (so `package.json`, `src/`, `public/`, and `supabase/` are at the top level), then commit and push:
      ```bash
      git add .
-     git commit -m "Initial commit: Deepak Electronics Inventory & Estimate Manager"
+     git commit -m "Initial commit: RateDesk Inventory & Estimate Manager"
      git push origin main
      ```
 - **Option B — Using GitHub Codespaces Directly in iPhone Safari (No extra app needed):**
   1. In your new GitHub repo, create a tiny temporary README file so the repo has a `main` branch.
   2. Tap **Code → Codespaces → Create codespace on main** (GitHub provides free monthly Codespaces hours).
-  3. Drag/upload `deepak-electronics-inventory-estimate.zip` into the Codespaces file panel.
-  4. In the Codespaces terminal, run:
+  3. Drag/upload the project `.zip` into the Codespaces file panel.
+  4. In the Codespaces terminal, unpack the files into the repository root, verify the build, and push:
      ```bash
-     unzip deepak-electronics-inventory-estimate.zip
-     cp -r deepak-electronics-inventory-estimate/* deepak-electronics-inventory-estimate/.gitignore deepak-electronics-inventory-estimate/.env.example .
-     rm -rf deepak-electronics-inventory-estimate deepak-electronics-inventory-estimate.zip
      npm install
      npm audit --omit=dev
      npm run typecheck
@@ -132,7 +130,6 @@ Choose whichever mobile-friendly method is easiest for you:
      git commit -m "Initial production release"
      git push origin main
      ```
-     *(Bonus: running `npm install` in Codespaces also generates a verified `package-lock.json` and confirms the production build before Vercel deploys!)*
 
 ---
 
@@ -141,7 +138,7 @@ Choose whichever mobile-friendly method is easiest for you:
 #### 13. Connect GitHub to a New Vercel Project
 1. Go to [https://vercel.com/dashboard](https://vercel.com/dashboard) in Safari.
 2. Tap **Add New… → Project**.
-3. Find your new repository (`deepak-electronics-manager`) and tap **Import**.
+3. Find your new repository (`ratedesk`) and tap **Import**.
 4. Confirm **Framework Preset** is **Next.js** and **Node.js Version** is **22.x**.
 
 #### 14. Configure Vercel Environment Variables
@@ -156,9 +153,9 @@ Before tapping Deploy, expand **Environment Variables** and add:
 
 ---
 
-### Part 4: Using the App on Your iPhone
+### Part 4: Using RateDesk on Your iPhone
 
-#### 16. Open the Website on iPhone & Sign In
+#### 16. Open RateDesk on iPhone & Sign In
 1. Open your new Vercel URL in **iPhone Safari**.
 2. Sign in with the administrator email and password you created in Step 5.
 3. You will land directly on the **Items** tab.
@@ -166,12 +163,12 @@ Before tapping Deploy, expand **Environment Variables** and add:
 #### 17. Add to iPhone Home Screen
 1. In Safari, tap the **Share** button (square with upward arrow at the bottom of Safari).
 2. Scroll down and tap **Add to Home Screen**.
-3. Confirm the name (**Deepak Elec**) and tap **Add**.
-4. The app now opens full-screen from your Home Screen with the **DE** icon.
+3. Confirm the name (**RateDesk**) and tap **Add**.
+4. RateDesk now opens full-screen directly from your Home Screen.
 
 #### 18. Importing Your Existing Inventory Spreadsheet
 - If you already have your Excel file (`.xlsx`) or CSV file (`.csv`), save it in your iPhone **Files** app.
-- To migrate from your old inventory app without touching its database: export your inventory as `.xlsx` or `.csv` from your old app (or use your original master Excel sheet), then import it here.
+- To migrate from an older ratebook app without touching its database: export your inventory as `.xlsx` or `.csv` from your old app (or use your master Excel sheet), then import it here.
 - Note: Legacy `.xls` files should be saved as `.xlsx` or `.csv` first (in Numbers, Excel, or Google Sheets) for security.
 
 #### 19. Using "Add New Items" Mode
@@ -188,7 +185,7 @@ Before tapping Deploy, expand **Environment Variables** and add:
 4. Type `REPLACE` in capital letters and tap the red confirm button.
 5. The database replaces all inventory items inside a **single atomic transaction**. If anything fails, your previous inventory stays completely intact. Existing saved estimates are **never** modified or deleted.
 
-#### 21. Creating an Estimate
+#### 21. Creating a Bill / Estimate
 1. Tap the **Estimates** tab in the bottom bar.
 2. Tap **New Estimate**.
 3. Enter the **Party Name** (previously used party names appear automatically as you type).
@@ -215,7 +212,7 @@ Before tapping Deploy, expand **Environment Variables** and add:
 
 #### 26. Downloading an A5 PDF
 - On the Estimate Preview screen (or directly from the **Estimates** list), tap **A5 PDF** (or **PDF**).
-- The app generates a real vector **A5 Portrait (148 mm × 210 mm)** PDF with selectable text, crisp monochrome borders, Indian Rupee (`₹`) symbols, automatic multi-page headers for long estimates, and a clean filename such as `Estimate_GURUKRUPA_KHARDA_01-12-2026.pdf`.
+- RateDesk generates a real vector **A5 Portrait (148 mm × 210 mm)** PDF with selectable text, crisp monochrome borders, Indian Rupee (`₹`) symbols, automatic multi-page headers for long estimates, and a clean filename such as `Estimate_GURUKRUPA_KHARDA_01-12-2026.pdf`.
 
 #### 27. Printing Through iPhone Safari or AirPrint
 - **Recommended on iPhone:** Tap **A5 PDF** or **Share** → select **Print** from the iPhone Share Sheet → choose your **AirPrint** printer and set Paper Size to **A5** (if supported by your printer driver).
